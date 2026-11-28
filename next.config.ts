@@ -4,8 +4,6 @@ const nextConfig: NextConfig = {
   /* config options here */
   output: "standalone",
   reactStrictMode: true,
-  cacheComponents: true,
-  partialPrefetching: true,
   images: {
     remotePatterns: [
       {

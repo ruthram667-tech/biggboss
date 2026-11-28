@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import "./globals.css";
 import { StoreProvider } from "@/context/StoreContext";
 import Header from "@/components/Header";
@@ -67,7 +68,9 @@ export default function RootLayout({
           <CartDrawer />
           <SearchModal />
           <WhatsAppButton />
-          <MobileBottomBar />
+          <Suspense fallback={null}>
+            <MobileBottomBar />
+          </Suspense>
         </StoreProvider>
       </body>
     </html>
