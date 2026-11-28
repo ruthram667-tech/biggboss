@@ -1,0 +1,94 @@
+'use client';
+
+import { useState } from 'react';
+import { Heart } from 'lucide-react';
+import Image from 'next/image';
+import Link from 'next/link';
+
+export interface ProductCardProps {
+  id: string;
+  name: string;
+  price: number;
+  oldPrice: number;
+  image: string;
+  badge?: string;
+}
+
+const formatPrice = (amount: number): string =>
+  `₹${amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+
+export function ProductCard({
+  id,
+  name,
+  price,
+  oldPrice,
+  image,
+  badge,
+}: ProductCardProps) {
+  const [isWishlisted, setIsWishlisted] = useState(false);
+
+  const discountPercentage =
+    oldPrice > 0 ? Math.round((1 - price / oldPrice) * 100) : 0;
+
+  const handleWishlistClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsWishlisted((prev) => !prev);
+  };
+
+  return (
+    <Link href={`/product/${id}`} className="block">
+      <div className="product-card bg-white rounded-xl overflow-hidden group cursor-pointer">
+        <div className="relative aspect-square bg-[#F5F5F5] overflow-hidden rounded-xl m-3">
+          <Image
+            src={image}
+            alt={name}
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+            className="object-cover group-hover:scale-105 transition-transform duration-500"
+          />
+
+          {badge && (
+            <span className="absolute top-3 left-3 bg-[#1C1C1E] text-white text-xs px-3 py-1 rounded-full font-bold uppercase">
+              {badge}
+            </span>
+          )}
+
+          <button
+            type="button"
+            onClick={handleWishlistClick}
+            aria-label={isWishlisted ? `Remove ${name} from wishlist` : `Add ${name} to wishlist`}
+            aria-pressed={isWishlisted}
+            className="absolute top-3 right-3 w-9 h-9 bg-white rounded-full flex items-center justify-center shadow-md hover:bg-[#E2A93B] hover:text-white transition"
+          >
+            <Heart
+              className={`w-4 h-4 ${isWishlisted ? 'fill-red-500 text-red-500' : ''}`}
+            />
+          </button>
+        </div>
+
+        <div className="p-4 pt-2">
+          <h3 className="text-sm font-semibold text-[#1C1C1E] line-clamp-2 mb-2">
+            {name}
+          </h3>
+
+          <div className="flex items-center gap-2">
+            <span className="text-lg font-bold text-[#1C1C1E]">
+              {formatPrice(price)}
+            </span>
+            <span className="text-sm text-gray-400 line-through">
+              {formatPrice(oldPrice)}
+            </span>
+            {discountPercentage > 0 && (
+              <span className="text-xs text-green-600 font-semibold">
+                {`${discountPercentage}% OFF`}
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+export default ProductCard;
