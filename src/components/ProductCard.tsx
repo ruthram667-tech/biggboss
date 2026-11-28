@@ -5,7 +5,7 @@ import { Heart } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 
-export interface ProductCardProps {
+export interface ProductCardData {
   id: string;
   name: string;
   price: number;
@@ -14,17 +14,16 @@ export interface ProductCardProps {
   badge?: string;
 }
 
+export type ProductCardProps =
+  | ProductCardData
+  | { product: ProductCardData };
+
 const formatPrice = (amount: number): string =>
   `₹${amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
 
-export function ProductCard({
-  id,
-  name,
-  price,
-  oldPrice,
-  image,
-  badge,
-}: ProductCardProps) {
+export function ProductCard(props: ProductCardProps) {
+  const { id, name, price, oldPrice, image, badge } =
+    'product' in props ? props.product : props;
   const [isWishlisted, setIsWishlisted] = useState(false);
 
   const discountPercentage =
@@ -68,9 +67,9 @@ export function ProductCard({
         </div>
 
         <div className="p-4 pt-2">
-          <h3 className="text-sm font-semibold text-[#1C1C1E] line-clamp-2 mb-2">
+          <p className="text-sm font-semibold text-[#1C1C1E] line-clamp-2 mb-2">
             {name}
-          </h3>
+          </p>
 
           <div className="flex items-center gap-2">
             <span className="text-lg font-bold text-[#1C1C1E]">

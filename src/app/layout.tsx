@@ -1,22 +1,9 @@
 import type { Metadata } from "next";
-import { Montserrat, Inter } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import MobileBottomBar from "@/components/MobileBottomBar";
-
-const montserrat = Montserrat({
-  subsets: ["latin"],
-  weight: ["400", "700", "800"],
-  variable: "--font-heading",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-body",
-});
 
 const siteTitle = "BIGG BOSS MENSWEAR | Premium Men's Fashion in Tamil Nadu";
 const siteDescription =
@@ -37,6 +24,9 @@ export const metadata: Metadata = {
     "men's shirts",
     "men's pants",
     "men's kurtas",
+    "men's wear in Batlagundu",
+    "men's wear in Periyakulam",
+    "men's wear in Bodi",
   ],
   openGraph: {
     title: siteTitle,
@@ -53,10 +43,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${montserrat.variable} ${inter.variable}`}>
-      <body className="min-h-screen bg-white text-charcoal antialiased flex flex-col">
+    <html lang="en">
+      <head>
+        {/* ── Google Fonts via CDN (avoids build-time fetch issues) ──── */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;800&family=Inter:wght@400;500;600&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body className="min-h-screen bg-white antialiased flex flex-col" style={{ fontFamily: "'Inter', sans-serif" }}>
         <Header />
-        {children}
+        <main className="flex-1">{children}</main>
         <Footer />
         <WhatsAppButton />
         <MobileBottomBar />
