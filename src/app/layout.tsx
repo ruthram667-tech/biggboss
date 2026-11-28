@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { StoreProvider } from "@/context/StoreContext";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import MobileBottomBar from "@/components/MobileBottomBar";
+import CartDrawer from "@/components/CartDrawer";
+import SearchModal from "@/components/SearchModal";
 
 const siteTitle = "BIGG BOSS MENSWEAR | Premium Men's Fashion in Tamil Nadu";
 const siteDescription =
@@ -53,12 +56,19 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen bg-white antialiased flex flex-col" style={{ fontFamily: "'Inter', sans-serif" }}>
-        <Header />
-        <main className="flex-1">{children}</main>
-        <Footer />
-        <WhatsAppButton />
-        <MobileBottomBar />
+      <body
+        className="min-h-screen bg-white text-[#1C1C1E] antialiased flex flex-col"
+        style={{ fontFamily: "'Inter', sans-serif" }}
+      >
+        <StoreProvider>
+          <Header />
+          <main className="flex-1">{children}</main>
+          <Footer />
+          <CartDrawer />
+          <SearchModal />
+          <WhatsAppButton />
+          <MobileBottomBar />
+        </StoreProvider>
       </body>
     </html>
   );

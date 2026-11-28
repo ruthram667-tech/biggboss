@@ -12,21 +12,33 @@ import {
   X,
   Mail,
   Phone,
+  Globe,
 } from 'lucide-react';
+import { useStore } from '@/context/StoreContext';
 
 const NAV_LINKS = [
-  { label: 'Home', href: '/' },
-  { label: 'Shirts', href: '/category/shirts' },
-  { label: 'Pants', href: '/category/pants' },
-  { label: 'T-Shirts', href: '/category/tshirts' },
-  { label: 'Jackets', href: '/category/jackets' },
-  { label: 'Kurta', href: '/category/kurta' },
-  { label: 'Branches', href: '/branches' },
+  { key: 'home', href: '/' },
+  { key: 'shirts', href: '/category/shirts' },
+  { key: 'pants', href: '/category/pants' },
+  { key: 'tshirts', href: '/category/tshirts' },
+  { key: 'jackets', href: '/category/jackets' },
+  { key: 'kurta', href: '/category/kurta' },
+  { key: 'branches', href: '/branches' },
 ];
 
 export default function Header() {
   const [isSticky, setIsSticky] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const {
+    cartCount,
+    wishlist,
+    setIsCartOpen,
+    setIsSearchOpen,
+    lang,
+    setLang,
+    t,
+    user,
+  } = useStore();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -57,22 +69,22 @@ export default function Header() {
     };
   }, [isMobileMenuOpen]);
 
+  const toggleLanguage = () => setLang(lang === 'en' ? 'ta' : 'en');
+
   return (
     <>
       <header
         className={`w-full bg-[#1C1C1E] transition-all duration-300 ${
-          isSticky ? 'sticky top-0 z-50 shadow-lg' : 'relative z-40'
+          isSticky ? 'sticky top-0 z-40 shadow-lg' : 'relative z-30'
         }`}
       >
         {/* 1. Announcement Bar */}
         <div
           className={`w-full overflow-hidden bg-[#E2A93B] text-center text-xs font-medium tracking-wide text-white transition-all duration-300 ${
-            isSticky ? 'max-h-0 py-0 opacity-0' : 'max-h-10 py-1 opacity-100'
+            isSticky ? 'max-h-0 py-0 opacity-0' : 'max-h-10 py-1.5 opacity-100'
           }`}
         >
-          <p className="px-4">
-            Free shipping above ₹999 | Visit any of our 6 branches
-          </p>
+          <p className="px-4">{t('announcement')}</p>
         </div>
 
         {/* 2. Main Header Row */}
@@ -125,7 +137,7 @@ export default function Header() {
                   alt="BIGG BOSS MENSWEAR"
                   width={200}
                   height={60}
-                  preload
+                  priority
                   className={`object-contain transition-all duration-300 ${
                     isSticky
                       ? 'h-[40px] w-[134px] md:h-[48px] md:w-[160px]'
@@ -136,39 +148,62 @@ export default function Header() {
             </div>
 
             {/* Right: Action Icons */}
-            <div className="flex items-center justify-end gap-3 sm:gap-5">
+            <div className="flex items-center justify-end gap-2.5 sm:gap-4">
+              {/* Language Toggle: English / தமிழ் */}
               <button
                 type="button"
+                onClick={toggleLanguage}
+                aria-label="Toggle language between English and Tamil"
+                className="inline-flex items-center gap-1 rounded-full border border-white/20 px-2.5 py-1 text-[11px] font-bold text-white/90 transition hover:border-[#E2A93B] hover:text-[#E2A93B]"
+              >
+                <Globe className="h-3.5 w-3.5 text-[#E2A93B]" />
+                <span>{lang === 'en' ? 'தமிழ்' : 'EN'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsSearchOpen(true)}
                 aria-label="Search"
                 className="inline-flex items-center justify-center p-1 text-white/90 transition hover:text-[#E2A93B]"
               >
                 <Search className="h-5 w-5" />
               </button>
 
-              <button
-                type="button"
+              <Link
+                href="/wishlist"
                 aria-label="Wishlist"
-                className="hidden items-center justify-center p-1 text-white/90 transition hover:text-[#E2A93B] md:inline-flex"
+                className="relative hidden items-center justify-center p-1 text-white/90 transition hover:text-[#E2A93B] md:inline-flex"
               >
                 <Heart className="h-5 w-5" />
-              </button>
+                {wishlist.length > 0 && (
+                  <span className="absolute -right-1.5 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#E2A93B] px-1 text-[10px] font-bold leading-none text-white">
+                    {wishlist.length}
+                  </span>
+                )}
+              </Link>
 
-              <button
-                type="button"
+              <Link
+                href={user?.isAdmin ? '/admin' : '/login'}
                 aria-label="Account"
-                className="hidden items-center justify-center p-1 text-white/90 transition hover:text-[#E2A93B] md:inline-flex"
+                className="hidden items-center justify-center gap-1 p-1 text-white/90 transition hover:text-[#E2A93B] md:inline-flex"
               >
                 <User className="h-5 w-5" />
-              </button>
+                {user && (
+                  <span className="hidden text-xs font-semibold lg:inline">
+                    {user.name.split(' ')[0]}
+                  </span>
+                )}
+              </Link>
 
               <button
                 type="button"
+                onClick={() => setIsCartOpen(true)}
                 aria-label="Shopping bag"
                 className="relative inline-flex items-center justify-center p-1 text-white/90 transition hover:text-[#E2A93B]"
               >
                 <ShoppingBag className="h-5 w-5" />
                 <span className="absolute -right-1.5 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#E2A93B] px-1 text-[10px] font-bold leading-none text-white">
-                  0
+                  {cartCount}
                 </span>
               </button>
             </div>
@@ -189,7 +224,7 @@ export default function Header() {
                   href={item.href}
                   className="text-sm uppercase tracking-widest text-white/80 transition hover:text-[#E2A93B]"
                 >
-                  {item.label}
+                  {t(item.key)}
                 </Link>
               </li>
             ))}
@@ -231,7 +266,7 @@ export default function Header() {
           </div>
 
           <nav aria-label="Mobile navigation links" className="my-auto py-8">
-            <ul className="flex flex-col items-center gap-6">
+            <ul className="flex flex-col items-center gap-5">
               {NAV_LINKS.map((item) => (
                 <li key={item.href}>
                   <Link
@@ -239,10 +274,28 @@ export default function Header() {
                     onClick={() => setIsMobileMenuOpen(false)}
                     className="text-2xl font-semibold uppercase tracking-widest text-white transition hover:text-[#E2A93B]"
                   >
-                    {item.label}
+                    {t(item.key)}
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link
+                  href="/login"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="text-lg font-semibold uppercase tracking-widest text-[#E2A93B]"
+                >
+                  {user ? `Account (${user.name.split(' ')[0]})` : 'Login / Register'}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/admin"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="text-sm uppercase tracking-widest text-white/60 hover:text-white"
+                >
+                  Admin Panel
+                </Link>
+              </li>
             </ul>
           </nav>
 

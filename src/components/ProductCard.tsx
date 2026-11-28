@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
 import { Heart } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useStore } from '@/context/StoreContext';
 
 export interface ProductCardData {
   id: string;
@@ -24,7 +24,8 @@ const formatPrice = (amount: number): string =>
 export function ProductCard(props: ProductCardProps) {
   const { id, name, price, oldPrice, image, badge } =
     'product' in props ? props.product : props;
-  const [isWishlisted, setIsWishlisted] = useState(false);
+  const { isWishlisted, toggleWishlist } = useStore();
+  const wishlisted = isWishlisted(id);
 
   const discountPercentage =
     oldPrice > 0 ? Math.round((1 - price / oldPrice) * 100) : 0;
@@ -32,7 +33,7 @@ export function ProductCard(props: ProductCardProps) {
   const handleWishlistClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     e.stopPropagation();
-    setIsWishlisted((prev) => !prev);
+    toggleWishlist(id);
   };
 
   return (
@@ -43,7 +44,7 @@ export function ProductCard(props: ProductCardProps) {
             src={image}
             alt={name}
             fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
             className="object-cover group-hover:scale-105 transition-transform duration-500"
           />
 
@@ -56,12 +57,12 @@ export function ProductCard(props: ProductCardProps) {
           <button
             type="button"
             onClick={handleWishlistClick}
-            aria-label={isWishlisted ? `Remove ${name} from wishlist` : `Add ${name} to wishlist`}
-            aria-pressed={isWishlisted}
+            aria-label={wishlisted ? `Remove ${name} from wishlist` : `Add ${name} to wishlist`}
+            aria-pressed={wishlisted}
             className="absolute top-3 right-3 w-9 h-9 bg-white rounded-full flex items-center justify-center shadow-md hover:bg-[#E2A93B] hover:text-white transition"
           >
             <Heart
-              className={`w-4 h-4 ${isWishlisted ? 'fill-red-500 text-red-500' : ''}`}
+              className={`w-4 h-4 ${wishlisted ? 'fill-red-500 text-red-500' : ''}`}
             />
           </button>
         </div>
@@ -71,11 +72,11 @@ export function ProductCard(props: ProductCardProps) {
             {name}
           </p>
 
-          <div className="flex items-center gap-2">
-            <span className="text-lg font-bold text-[#1C1C1E]">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-base md:text-lg font-bold text-[#1C1C1E]">
               {formatPrice(price)}
             </span>
-            <span className="text-sm text-gray-400 line-through">
+            <span className="text-xs md:text-sm text-gray-400 line-through">
               {formatPrice(oldPrice)}
             </span>
             {discountPercentage > 0 && (
