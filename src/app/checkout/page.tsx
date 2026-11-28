@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -36,9 +36,9 @@ const formatINR = (amount: number): string =>
 export default function CheckoutPage() {
   const { cart, cartSubtotal, clearCart, addOrder, user } = useStore();
 
-  const [fullName, setFullName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [email, setEmail] = useState('');
+  const [fullNameInput, setFullNameInput] = useState<string | null>(null);
+  const [phoneInput, setPhoneInput] = useState<string | null>(null);
+  const [emailInput, setEmailInput] = useState<string | null>(null);
   const [streetAddress, setStreetAddress] = useState('');
   const [town, setTown] = useState<string>(DELIVERY_TOWNS[0]);
   const [pincode, setPincode] = useState('');
@@ -49,17 +49,10 @@ export default function CheckoutPage() {
     null
   );
 
-  // Pre-fill contact details if user is signed in
-  useEffect(() => {
-    if (!user) return;
-    setFullName((prev) => prev || user.name || '');
-    setEmail((prev) => prev || user.email || '');
-    setPhone((prev) => {
-      if (prev) return prev;
-      const raw = (user.phone || '').replace(/^\+91\s*/, '');
-      return raw;
-    });
-  }, [user]);
+  const fullName = fullNameInput ?? user?.name ?? '';
+  const phone =
+    phoneInput ?? (user?.phone ? user.phone.replace(/^\+91\s*/, '') : '');
+  const email = emailInput ?? user?.email ?? '';
 
   const hasFreeShipping = cartSubtotal >= FREE_SHIPPING_THRESHOLD;
   const shippingCost = cart.length === 0 || hasFreeShipping ? 0 : SHIPPING_FEE;
@@ -330,7 +323,7 @@ export default function CheckoutPage() {
                       type="text"
                       required
                       value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
+                      onChange={(e) => setFullNameInput(e.target.value)}
                       placeholder="e.g. Karthik Raja"
                       className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm text-[#1C1C1E] outline-none transition focus:border-[#E2A93B] focus:ring-2 focus:ring-[#E2A93B]/20"
                     />
@@ -352,7 +345,7 @@ export default function CheckoutPage() {
                         type="tel"
                         required
                         value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
+                        onChange={(e) => setPhoneInput(e.target.value)}
                         placeholder="98765 43210"
                         maxLength={14}
                         className="w-full px-3.5 py-3 text-sm text-[#1C1C1E] outline-none"
@@ -372,7 +365,7 @@ export default function CheckoutPage() {
                       type="email"
                       required
                       value={email}
-                      onChange={(e) => setEmail(e.target.value)}
+                      onChange={(e) => setEmailInput(e.target.value)}
                       placeholder="you@example.com"
                       className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm text-[#1C1C1E] outline-none transition focus:border-[#E2A93B] focus:ring-2 focus:ring-[#E2A93B]/20"
                     />
