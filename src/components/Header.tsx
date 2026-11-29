@@ -6,7 +6,7 @@ import Image from 'next/image';
 import {
   Search,
   Heart,
-  User,
+  ShieldCheck,
   ShoppingBag,
   Menu,
   X,
@@ -94,8 +94,8 @@ export default function Header() {
           }`}
         >
           <div className="mx-auto grid max-w-7xl grid-cols-3 items-center px-4 sm:px-6 lg:px-8">
-            {/* Left: Mobile Hamburger / Desktop Contact Info */}
-            <div className="flex items-center">
+            {/* Left: Mobile Hamburger + Desktop Contact & Language Toggle */}
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setIsMobileMenuOpen(true)}
@@ -107,13 +107,13 @@ export default function Header() {
                 <Menu className="h-6 w-6" />
               </button>
 
-              <div className="hidden flex-col gap-1 text-xs text-white/80 md:flex lg:flex-row lg:items-center lg:gap-4">
+              <div className="hidden flex-wrap items-center gap-3 text-xs text-white/80 md:flex">
                 <a
                   href="mailto:info@biggbossmenswear.in"
                   className="inline-flex items-center gap-1.5 transition hover:text-[#E2A93B]"
                 >
                   <Mail className="h-3.5 w-3.5 text-[#E2A93B]" />
-                  <span>info@biggbossmenswear.in</span>
+                  <span className="hidden lg:inline">info@biggbossmenswear.in</span>
                 </a>
                 <a
                   href="tel:+919876543210"
@@ -122,6 +122,15 @@ export default function Header() {
                   <Phone className="h-3.5 w-3.5 text-[#E2A93B]" />
                   <span>+91 98765 43210</span>
                 </a>
+                <button
+                  type="button"
+                  onClick={toggleLanguage}
+                  aria-label="Toggle language between English and Tamil"
+                  className="inline-flex items-center gap-1 rounded-full border border-white/20 px-2.5 py-0.5 text-[11px] font-bold text-white/90 transition hover:border-[#E2A93B] hover:text-[#E2A93B]"
+                >
+                  <Globe className="h-3 w-3 text-[#E2A93B]" />
+                  <span>{lang === 'en' ? 'EN / தமிழ்' : 'தமிழ் / EN'}</span>
+                </button>
               </div>
             </div>
 
@@ -147,19 +156,8 @@ export default function Header() {
               </Link>
             </div>
 
-            {/* Right: Action Icons */}
+            {/* Right: Search, Wishlist, Cart, Admin Login */}
             <div className="flex items-center justify-end gap-2.5 sm:gap-4">
-              {/* Language Toggle: English / தமிழ் */}
-              <button
-                type="button"
-                onClick={toggleLanguage}
-                aria-label="Toggle language between English and Tamil"
-                className="inline-flex items-center gap-1 rounded-full border border-white/20 px-2.5 py-1 text-[11px] font-bold text-white/90 transition hover:border-[#E2A93B] hover:text-[#E2A93B]"
-              >
-                <Globe className="h-3.5 w-3.5 text-[#E2A93B]" />
-                <span>{lang === 'en' ? 'தமிழ்' : 'EN'}</span>
-              </button>
-
               <button
                 type="button"
                 onClick={() => setIsSearchOpen(true)}
@@ -182,19 +180,6 @@ export default function Header() {
                 )}
               </Link>
 
-              <Link
-                href={user?.isAdmin ? '/admin' : '/login'}
-                aria-label="Account"
-                className="hidden items-center justify-center gap-1 p-1 text-white/90 transition hover:text-[#E2A93B] md:inline-flex"
-              >
-                <User className="h-5 w-5" />
-                {user && (
-                  <span className="hidden text-xs font-semibold lg:inline">
-                    {user.name.split(' ')[0]}
-                  </span>
-                )}
-              </Link>
-
               <button
                 type="button"
                 onClick={() => setIsCartOpen(true)}
@@ -206,6 +191,19 @@ export default function Header() {
                   {cartCount}
                 </span>
               </button>
+
+              {/* Top-Right Admin Login Trigger */}
+              <Link
+                href={user?.isAdmin ? '/admin' : '/login'}
+                aria-label="Admin Login"
+                title={user?.isAdmin ? 'Open Admin Dashboard' : 'Admin Login'}
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-white/90 transition hover:border-[#E2A93B] hover:text-[#E2A93B]"
+              >
+                <ShieldCheck className="h-4 w-4 text-[#E2A93B]" />
+                <span className="hidden sm:inline">
+                  {user?.isAdmin ? 'Admin' : 'Login'}
+                </span>
+              </Link>
             </div>
           </div>
         </div>
@@ -279,21 +277,22 @@ export default function Header() {
                 </li>
               ))}
               <li>
-                <Link
-                  href="/login"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="text-lg font-semibold uppercase tracking-widest text-[#E2A93B]"
+                <button
+                  type="button"
+                  onClick={toggleLanguage}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-4 py-1.5 text-xs font-bold text-[#E2A93B]"
                 >
-                  {user ? `Account (${user.name.split(' ')[0]})` : 'Login / Register'}
-                </Link>
+                  <Globe className="h-4 w-4" />
+                  <span>{lang === 'en' ? 'Switch to தமிழ்' : 'Switch to English'}</span>
+                </button>
               </li>
               <li>
                 <Link
-                  href="/admin"
+                  href={user?.isAdmin ? '/admin' : '/login'}
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="text-sm uppercase tracking-widest text-white/60 hover:text-white"
+                  className="text-sm font-bold uppercase tracking-widest text-[#E2A93B]"
                 >
-                  Admin Panel
+                  {user?.isAdmin ? 'Admin Dashboard' : 'Owner / Admin Login'}
                 </Link>
               </li>
             </ul>

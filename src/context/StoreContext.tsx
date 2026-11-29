@@ -66,9 +66,18 @@ interface StoreContextValue {
 
   products: Product[];
   setProducts: React.Dispatch<React.SetStateAction<Product[]>>;
+  addProduct: (product: Product) => void;
+  updateProduct: (product: Product) => void;
+  deleteProduct: (productId: string) => void;
+
   orders: OrderRecord[];
   addOrder: (order: OrderRecord) => void;
   updateOrderStatus: (orderId: string, status: OrderRecord['status']) => void;
+
+  visitorCount: number;
+  folderViews: Record<string, number>;
+  trackProductView: (productId: string) => void;
+  trackFolderView: (folderName: string) => void;
 }
 
 const StoreContext = createContext<StoreContextValue | null>(null);
@@ -98,10 +107,37 @@ const INITIAL_ORDERS: OrderRecord[] = [
     createdAt: '2026-11-27 04:45 PM',
     items: [
       { name: 'Neon Yellow Oversized Tee', size: 'M', color: 'Yellow', quantity: 1, price: 599 },
-      { name: 'Beige Linen Pants', size: '32', color: 'Beige', quantity: 1, price: 1099 },
+      { name: 'Beige Linen Cotton Pants', size: '32', color: 'Beige', quantity: 1, price: 1099 },
+    ],
+  },
+  {
+    id: 'BB-1040',
+    customerName: 'Aravind Kumar',
+    phone: '+91 99440 22331',
+    address: '5 Anna Nagar Main Road',
+    town: 'Theni',
+    paymentMethod: 'UPI / Razorpay',
+    total: 1848,
+    status: 'Shipped',
+    createdAt: '2026-11-26 02:15 PM',
+    items: [
+      { name: 'Classic Black Plain Shirt', size: 'L', color: 'Black', quantity: 1, price: 899 },
+      { name: 'Navy Checked Casual Shirt', size: 'L', color: 'Navy', quantity: 1, price: 949 },
     ],
   },
 ];
+
+const INITIAL_FOLDER_VIEWS: Record<string, number> = {
+  'Plain Shirts': 241,
+  'Checked Shirts': 112,
+  'Striped Shirts': 89,
+  'Printed / Tie-Dye Shirts': 74,
+  'Normal Pants': 68,
+  'Cotton Pants': 118,
+  'Lycra Pants': 81,
+  'Baggy Pants': 104,
+  Jeans: 92,
+};
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -112,17 +148,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [products, setProducts] = useState<Product[]>(SAMPLE_PRODUCTS);
   const [orders, setOrders] = useState<OrderRecord[]>(INITIAL_ORDERS);
+  const [visitorCount, setVisitorCount] = useState<number>(1248);
+  const [folderViews, setFolderViews] = useState<Record<string, number>>(INITIAL_FOLDER_VIEWS);
   const [hydrated, setHydrated] = useState(false);
 
-  // Hydrate from localStorage on client
   useEffect(() => {
     try {
       const savedCart = localStorage.getItem('bb_cart');
       const savedWishlist = localStorage.getItem('bb_wishlist');
       const savedLang = localStorage.getItem('bb_lang') as Lang | null;
       const savedUser = localStorage.getItem('bb_user');
-      const savedProducts = localStorage.getItem('bb_products');
+      const savedProducts = localStorage.getItem('bb_products_v2');
       const savedOrders = localStorage.getItem('bb_orders');
+      const savedVisitors = localStorage.getItem('bb_visitors');
+      const savedFolderViews = localStorage.getItem('bb_folder_views');
 
       if (savedCart) setCart(JSON.parse(savedCart));
       if (savedWishlist) setWishlist(JSON.parse(savedWishlist));
@@ -130,6 +169,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (savedUser) setUser(JSON.parse(savedUser));
       if (savedProducts) setProducts(JSON.parse(savedProducts));
       if (savedOrders) setOrders(JSON.parse(savedOrders));
+      if (savedFolderViews) setFolderViews(JSON.parse(savedFolderViews));
+
+      const baseVisitors = savedVisitors ? Number(savedVisitors) : 1248;
+      if (!sessionStorage.getItem('bb_visited')) {
+        sessionStorage.setItem('bb_visited', '1');
+        const nextVisitors = baseVisitors + 1;
+        setVisitorCount(nextVisitors);
+        localStorage.setItem('bb_visitors', String(nextVisitors));
+      } else {
+        setVisitorCount(baseVisitors);
+      }
     } catch {
       // Ignore storage errors
     } finally {
@@ -160,13 +210,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!hydrated) return;
-    localStorage.setItem('bb_products', JSON.stringify(products));
+    localStorage.setItem('bb_products_v2', JSON.stringify(products));
   }, [products, hydrated]);
 
   useEffect(() => {
     if (!hydrated) return;
     localStorage.setItem('bb_orders', JSON.stringify(orders));
   }, [orders, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    localStorage.setItem('bb_folder_views', JSON.stringify(folderViews));
+  }, [folderViews, hydrated]);
 
   const addToCart = useCallback(
     (product: Product, size: string, color: string, quantity = 1) => {
@@ -235,6 +290,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const login = useCallback((profile: UserProfile) => setUser(profile), []);
   const logout = useCallback(() => setUser(null), []);
 
+  const addProduct = useCallback((product: Product) => {
+    setProducts((prev) => [product, ...prev]);
+  }, []);
+
+  const updateProduct = useCallback((updated: Product) => {
+    setProducts((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
+  }, []);
+
+  const deleteProduct = useCallback((productId: string) => {
+    setProducts((prev) => prev.filter((p) => p.id !== productId));
+  }, []);
+
   const addOrder = useCallback((order: OrderRecord) => {
     setOrders((prev) => [order, ...prev]);
   }, []);
@@ -247,6 +314,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     },
     []
   );
+
+  const trackProductView = useCallback((productId: string) => {
+    setProducts((prev) =>
+      prev.map((p) => (p.id === productId ? { ...p, views: (p.views ?? 0) + 1 } : p))
+    );
+  }, []);
+
+  const trackFolderView = useCallback((folderName: string) => {
+    if (!folderName) return;
+    setFolderViews((prev) => ({
+      ...prev,
+      [folderName]: (prev[folderName] ?? 0) + 1,
+    }));
+  }, []);
 
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const cartSubtotal = cart.reduce(
@@ -279,9 +360,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         logout,
         products,
         setProducts,
+        addProduct,
+        updateProduct,
+        deleteProduct,
         orders,
         addOrder,
         updateOrderStatus,
+        visitorCount,
+        folderViews,
+        trackProductView,
+        trackFolderView,
       }}
     >
       {children}

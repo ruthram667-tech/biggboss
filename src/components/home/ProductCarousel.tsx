@@ -4,28 +4,32 @@ import { useRef } from 'react';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import ProductCard from '@/components/ProductCard';
-
-export interface CarouselProduct {
-  id: string;
-  name: string;
-  price: number;
-  oldPrice: number;
-  image: string;
-  badge?: string;
-}
+import { useStore } from '@/context/StoreContext';
+import type { Product } from '@/lib/constants';
 
 export interface ProductCarouselProps {
   title: string;
-  products: CarouselProduct[];
+  products?: Product[];
+  categoryFilter?: 'new-arrivals' | 'jackets' | 'kurta' | 'shirts' | 'pants' | 'tshirts';
   viewAllHref: string;
 }
 
 export function ProductCarousel({
   title,
-  products,
+  products: propProducts,
+  categoryFilter,
   viewAllHref,
 }: ProductCarouselProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const { products: storeProducts } = useStore();
+
+  const items = categoryFilter
+    ? storeProducts.filter((p) =>
+        categoryFilter === 'new-arrivals'
+          ? p.badge === 'NEW' || p.badge === 'HOT'
+          : p.category === categoryFilter
+      )
+    : propProducts ?? [];
 
   const handleScroll = (direction: 'left' | 'right') => {
     if (!scrollContainerRef.current) return;
@@ -57,10 +61,10 @@ export function ProductCarousel({
           className="flex gap-4 md:gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth scrollbar-hide [&::-webkit-scrollbar]:hidden"
           style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
         >
-          {products.map((product) => (
+          {items.map((product) => (
             <div
               key={product.id}
-              className="min-w-[260px] md:min-w-[280px] snap-start flex-shrink-0"
+              className="min-w-[230px] sm:min-w-[260px] md:min-w-[280px] snap-start flex-shrink-0"
             >
               <ProductCard product={product} />
             </div>
