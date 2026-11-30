@@ -8,29 +8,29 @@ import WhatsAppButton from "@/components/WhatsAppButton";
 import MobileBottomBar from "@/components/MobileBottomBar";
 import CartDrawer from "@/components/CartDrawer";
 import SearchModal from "@/components/SearchModal";
+import { BRANCHES } from "@/lib/constants";
 
-const siteTitle = "BIGG BOSS MENSWEAR | Premium Men's Fashion in Tamil Nadu";
+const siteTitle =
+  "BIGG BOSS Menswear | Men's Wear in Periyakulam, Bodi, Batlagundu, Aandipatti, Chinnamanur";
 const siteDescription =
-  "Shop premium men's shirts, pants, t-shirts, jackets, and kurtas at BIGG BOSS MENSWEAR. Visit our showrooms in Periyakulam, Bodi, Batlagundu, Aandipatti, Chinnamanur, and Theni, Tamil Nadu.";
+  "Shop premium men's shirts, pants, t-shirts, jackets, and kurtas at BIGG BOSS MENSWEAR. Visit our 6 branches in Periyakulam, Bodi, Batlagundu, Aandipatti, Chinnamanur, and Theni, Tamil Nadu.";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://biggbossmenswear.in"),
   title: siteTitle,
   description: siteDescription,
   keywords: [
     "BIGG BOSS MENSWEAR",
     "men's fashion Tamil Nadu",
-    "menswear Periyakulam",
-    "menswear Bodi",
-    "menswear Batlagundu",
-    "menswear Aandipatti",
-    "menswear Chinnamanur",
-    "menswear Theni",
+    "men's wear in Periyakulam",
+    "men's wear in Bodi",
+    "men's wear in Batlagundu",
+    "men's wear in Aandipatti",
+    "men's wear in Chinnamanur",
+    "men's wear in Theni",
     "men's shirts",
     "men's pants",
     "men's kurtas",
-    "men's wear in Batlagundu",
-    "men's wear in Periyakulam",
-    "men's wear in Bodi",
   ],
   openGraph: {
     title: siteTitle,
@@ -38,8 +38,31 @@ export const metadata: Metadata = {
     siteName: "BIGG BOSS MENSWEAR",
     locale: "en_IN",
     type: "website",
+    images: ["/images/logo.jpg"],
   },
 };
+
+const localBusinessSchema = BRANCHES.map((branch) => ({
+  "@context": "https://schema.org",
+  "@type": "ClothingStore",
+  name: `BIGG BOSS MENSWEAR - ${branch.name}`,
+  image: "/images/logo.jpg",
+  telephone: branch.phone,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: branch.address,
+    addressLocality: branch.name,
+    addressRegion: "Tamil Nadu",
+    addressCountry: "IN",
+  },
+  geo: {
+    "@type": "GeoCoordinates",
+    latitude: branch.lat,
+    longitude: branch.lng,
+  },
+  openingHours: "Mo-Su 10:00-21:00",
+  priceRange: "₹₹",
+}));
 
 export default function RootLayout({
   children,
@@ -61,8 +84,14 @@ export default function RootLayout({
         className="min-h-screen bg-white text-[#1C1C1E] antialiased flex flex-col"
         style={{ fontFamily: "'Inter', sans-serif" }}
       >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessSchema) }}
+        />
         <StoreProvider>
-          <Header />
+          <Suspense fallback={<div className="h-20 bg-[#1C1C1E]" />}>
+            <Header />
+          </Suspense>
           <main className="flex-1">{children}</main>
           <Footer />
           <CartDrawer />

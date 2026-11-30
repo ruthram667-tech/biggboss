@@ -1,123 +1,164 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
-import { HERO_SLIDES } from '@/lib/constants';
+import { motion, useScroll, useTransform } from 'framer-motion';
+import { ArrowRight, MapPin } from 'lucide-react';
+
+const EDITORIAL_MODELS = [
+  {
+    id: 'shirt-look',
+    label: 'TAILORED SHIRT',
+    src: 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=700&q=75&fm=webp',
+    alt: 'Male model wearing tailored shirt look',
+    href: '/category/shirts',
+    mobileVisible: true,
+  },
+  {
+    id: 'jacket-look',
+    label: 'OUTERWEAR JACKET',
+    src: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=700&q=75&fm=webp',
+    alt: 'Male model wearing streetwear jacket look',
+    href: '/category/jackets',
+    mobileVisible: true,
+  },
+  {
+    id: 'kurta-look',
+    label: 'FESTIVE KURTA',
+    src: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=700&q=75&fm=webp',
+    alt: 'Male model wearing festive kurta look',
+    href: '/category/kurta',
+    mobileVisible: false,
+  },
+];
 
 export default function HeroSlider() {
-  const [currentSlide, setCurrentSlide] = useState(0);
+  const heroRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
 
-  const nextSlide = useCallback(() => {
-    setCurrentSlide((prev) => (prev + 1) % HERO_SLIDES.length);
-  }, []);
-
-  const prevSlide = useCallback(() => {
-    setCurrentSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
-  }, []);
-
-  useEffect(() => {
-    const interval = setInterval(nextSlide, 5000);
-    return () => clearInterval(interval);
-  }, [nextSlide]);
+  // Parallax: background moves subtly, models move slightly faster
+  const bgY = useTransform(scrollYProgress, [0, 1], ['0%', '12%']);
+  const modelsY = useTransform(scrollYProgress, [0, 1], ['0%', '-14%']);
+  const wordmarkY = useTransform(scrollYProgress, [0, 1], ['0%', '6%']);
 
   return (
     <section
-      aria-label="Hero showcase"
-      className="relative w-full h-screen min-h-[100vh] overflow-hidden bg-[#1C1C1E]"
+      ref={heroRef}
+      aria-label="BIGG BOSS MENSWEAR Editorial Showcase"
+      className="relative h-screen min-h-[640px] w-full overflow-hidden bg-gradient-to-br from-[#231D18] via-[#171514] to-[#0D0D0E] text-white"
     >
-      {HERO_SLIDES.map((slide, index) => {
-        const isActive = index === currentSlide;
-        const HeadingTag = index === 0 ? 'h1' : 'h2';
-
-        return (
-          <div
-            key={slide.id}
-            aria-hidden={!isActive}
-            className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-              isActive ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
-            }`}
-          >
-            <Image
-              src={slide.image}
-              alt={slide.alt}
-              fill
-              sizes="100vw"
-              preload={index === 0}
-              className="object-cover"
-            />
-
-            {/* Dark overlay */}
-            <div className="absolute inset-0 bg-black/40" />
-
-            {/* Centered text overlay */}
-            <div className="relative z-10 flex h-full w-full flex-col items-center justify-center px-6 text-center">
-              <HeadingTag className="font-heading text-6xl md:text-8xl lg:text-9xl font-extrabold text-white tracking-wider">
-                {slide.heading}
-              </HeadingTag>
-
-              <p className="mt-4 md:mt-6 text-xl md:text-2xl text-[#C0C0C0] tracking-[0.3em] uppercase">
-                {slide.subheading}
-              </p>
-
-              <Link
-                href={slide.ctaLink}
-                tabIndex={isActive ? 0 : -1}
-                className="mt-8 md:mt-10 inline-flex items-center gap-3 bg-[#E2A93B] hover:bg-[#c9922e] text-white px-10 py-4 text-lg uppercase tracking-widest font-bold transition-colors duration-300"
-              >
-                <span>{slide.cta}</span>
-                <ArrowRight className="w-5 h-5" aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
-        );
-      })}
-
-      {/* Left arrow */}
-      <button
-        type="button"
-        onClick={prevSlide}
-        aria-label="Previous slide"
-        className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 z-20 flex h-11 w-11 md:h-12 md:w-12 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm transition-colors duration-300 hover:bg-[#E2A93B] cursor-pointer"
+      {/* Subtle Parallax Warm Ambient Layer */}
+      <motion.div
+        style={{ y: bgY }}
+        className="pointer-events-none absolute inset-0"
       >
-        <ChevronLeft className="w-6 h-6" aria-hidden="true" />
-      </button>
+        <div className="absolute -top-24 left-1/2 h-[520px] w-[520px] -translate-x-1/2 rounded-full bg-[#E2A93B]/10 blur-[140px]" />
+        <div className="absolute bottom-0 left-0 right-0 h-1/2 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+      </motion.div>
 
-      {/* Right arrow */}
-      <button
-        type="button"
-        onClick={nextSlide}
-        aria-label="Next slide"
-        className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 z-20 flex h-11 w-11 md:h-12 md:w-12 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm transition-colors duration-300 hover:bg-[#E2A93B] cursor-pointer"
-      >
-        <ChevronRight className="w-6 h-6" aria-hidden="true" />
-      </button>
-
-      {/* Dot indicators */}
+      {/* Subtle Film Grain Overlay */}
       <div
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex items-center gap-3"
-        role="tablist"
-        aria-label="Slide navigation"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-30 opacity-[0.045] mix-blend-overlay"
+        style={{
+          backgroundImage:
+            "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")",
+        }}
+      />
+
+      {/* Editorial Top Meta Labels (below transparent nav) */}
+      <div className="relative z-30 mx-auto flex max-w-7xl items-center justify-between px-4 pt-28 sm:px-6 md:pt-36 lg:px-8">
+        <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.28em] text-[#C0C0C0]">
+          FESTIVE / NEW SEASON
+        </span>
+        <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.28em] text-[#E2A93B]">
+          2026
+        </span>
+      </div>
+
+      {/* Giant Outlined "BIGG BOSS" Wordmark across the bottom (behind models) */}
+      <motion.div
+        style={{ y: wordmarkY }}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-14 sm:bottom-16 z-10 flex items-center justify-center overflow-hidden px-2"
       >
-        {HERO_SLIDES.map((slide, index) => {
-          const isActive = index === currentSlide;
-          return (
-            <button
-              key={slide.id}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              aria-label={`Go to slide ${index + 1}: ${slide.heading}`}
-              onClick={() => setCurrentSlide(index)}
-              className={`h-3 w-3 rounded-full transition-all duration-300 cursor-pointer ${
-                isActive
-                  ? 'bg-[#E2A93B] scale-125'
-                  : 'bg-white opacity-75 hover:opacity-100'
-              }`}
-            />
-          );
-        })}
+        <p
+          className="font-heading whitespace-nowrap text-center text-[17vw] sm:text-[15vw] md:text-[13.5vw] font-extrabold uppercase leading-[0.85] tracking-[0.04em] select-none"
+          style={{
+            color: 'rgba(192, 192, 192, 0.06)',
+            WebkitTextStroke: '1.5px rgba(192, 192, 192, 0.45)',
+          }}
+        >
+          BIGG BOSS
+        </p>
+      </motion.div>
+
+      {/* 3 Male Models Standing Side by Side (2 on mobile) */}
+      <motion.div
+        style={{ y: modelsY }}
+        className="relative z-20 mx-auto flex h-[calc(100%-175px)] max-w-6xl items-end justify-center gap-3 px-4 pb-24 sm:gap-5 sm:px-6 md:pb-28"
+      >
+        {EDITORIAL_MODELS.map((model, idx) => (
+          <motion.div
+            key={model.id}
+            initial={{ opacity: 0, y: 36 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, delay: 0.15 + idx * 0.12, ease: 'easeOut' }}
+            className={`group relative h-[78%] sm:h-[86%] flex-1 overflow-hidden rounded-t-2xl border border-white/10 bg-[#1C1C1E]/60 shadow-2xl ${
+              model.mobileVisible ? 'block' : 'hidden md:block'
+            } ${idx === 1 ? 'md:h-[94%]' : ''}`}
+          >
+            <Link href={model.href} className="block h-full w-full">
+              <Image
+                src={model.src}
+                alt={model.alt}
+                fill
+                priority={idx < 2}
+                sizes="(max-width: 768px) 50vw, 33vw"
+                className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
+              />
+              {/* Bottom gradient fade so model integrates over wordmark */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
+              <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between">
+                <span className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.2em] text-white/90">
+                  {model.label}
+                </span>
+                <ArrowRight className="h-3.5 w-3.5 text-[#E2A93B] transition-transform group-hover:translate-x-1" />
+              </div>
+            </Link>
+          </motion.div>
+        ))}
+      </motion.div>
+
+      {/* Bottom CTAs + Accessible H1 */}
+      <div className="absolute inset-x-0 bottom-6 sm:bottom-8 z-30 mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-6 lg:px-8">
+        <div className="text-center sm:text-left">
+          <h1 className="sr-only">BIGG BOSS MENSWEAR — Dress Like a Boss</h1>
+          <p className="text-xs sm:text-sm font-medium uppercase tracking-[0.26em] text-[#C0C0C0]">
+            Dress Like a Boss &middot; 6 Branches in Tamil Nadu
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Link
+            href="/category/shirts"
+            className="inline-flex items-center gap-2.5 bg-[#E2A93B] px-7 py-3 text-xs sm:text-sm font-extrabold uppercase tracking-[0.18em] text-[#1C1C1E] transition hover:bg-[#c9922e]"
+          >
+            <span>Shop Now</span>
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+          <Link
+            href="/branches"
+            className="inline-flex items-center gap-2 border border-white/35 bg-black/35 px-6 py-3 text-xs sm:text-sm font-bold uppercase tracking-[0.16em] text-white backdrop-blur-sm transition hover:border-[#E2A93B] hover:text-[#E2A93B]"
+          >
+            <MapPin className="h-4 w-4 text-[#E2A93B]" />
+            <span>Find Nearest Branch</span>
+          </Link>
+        </div>
       </div>
     </section>
   );

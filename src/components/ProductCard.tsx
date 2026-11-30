@@ -14,6 +14,7 @@ export interface ProductCardData {
   price: number;
   oldPrice: number;
   image: string;
+  images?: string[];
   badge?: string;
   sizes?: string[];
   colors?: string[];
@@ -22,15 +23,17 @@ export interface ProductCardData {
 }
 
 export type ProductCardProps =
-  | ProductCardData
-  | { product: ProductCardData };
+  | (ProductCardData & { showDiscountBadge?: boolean })
+  | { product: ProductCardData; showDiscountBadge?: boolean };
 
 const formatPrice = (amount: number): string =>
   `₹${amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
 
 export function ProductCard(props: ProductCardProps) {
   const data = 'product' in props ? props.product : props;
-  const { id, name, price, oldPrice, image, badge, sizes, colors } = data;
+  const showDiscountBadge = props.showDiscountBadge ?? false;
+  const { id, name, price, oldPrice, image, images, badge, sizes, colors } = data;
+  const secondImage = images && images.length > 1 ? images[1] : undefined;
 
   const router = useRouter();
   const { isWishlisted, toggleWishlist, addToCart, setIsCartOpen, trackProductView, products } =
@@ -93,15 +96,34 @@ export function ProductCard(props: ProductCardProps) {
             src={image}
             alt={name}
             fill
+            loading="lazy"
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-            className="object-cover group-hover:scale-105 transition-transform duration-500"
+            className={`object-cover transition-all duration-500 ${
+              secondImage
+                ? 'group-hover:opacity-0'
+                : 'group-hover:scale-105'
+            }`}
           />
+          {secondImage && (
+            <Image
+              src={secondImage}
+              alt={`${name} alternate view`}
+              fill
+              loading="lazy"
+              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+              className="object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-hover:scale-105"
+            />
+          )}
 
-          {badge && (
+          {showDiscountBadge && discountPercentage > 0 ? (
+            <span className="absolute top-3 left-3 bg-[#E2A93B] text-[#1C1C1E] text-[10px] px-2.5 py-1 rounded-full font-extrabold uppercase tracking-wider">
+              -{discountPercentage}%
+            </span>
+          ) : badge ? (
             <span className="absolute top-3 left-3 bg-[#1C1C1E] text-white text-[10px] px-2.5 py-1 rounded-full font-bold uppercase tracking-wider">
               {badge}
             </span>
-          )}
+          ) : null}
 
           <button
             type="button"

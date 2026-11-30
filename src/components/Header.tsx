@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { usePathname } from 'next/navigation';
 import {
   Search,
   Heart,
@@ -27,8 +28,10 @@ const NAV_LINKS = [
 ];
 
 export default function Header() {
+  const pathname = usePathname();
   const [isSticky, setIsSticky] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const isHomeTop = pathname === '/' && !isSticky;
   const {
     cartCount,
     wishlist,
@@ -74,14 +77,18 @@ export default function Header() {
   return (
     <>
       <header
-        className={`w-full bg-[#1C1C1E] transition-all duration-300 ${
-          isSticky ? 'sticky top-0 z-40 shadow-lg' : 'relative z-30'
+        className={`w-full transition-all duration-300 ${
+          isHomeTop
+            ? 'fixed top-0 left-0 right-0 z-40 bg-gradient-to-b from-black/80 via-black/40 to-transparent'
+            : isSticky
+            ? 'sticky top-0 z-40 bg-[#1C1C1E] shadow-lg'
+            : 'relative z-30 bg-[#1C1C1E]'
         }`}
       >
         {/* 1. Announcement Bar */}
         <div
           className={`w-full overflow-hidden bg-[#E2A93B] text-center text-xs font-medium tracking-wide text-white transition-all duration-300 ${
-            isSticky ? 'max-h-0 py-0 opacity-0' : 'max-h-10 py-1.5 opacity-100'
+            isSticky || isHomeTop ? 'max-h-0 py-0 opacity-0' : 'max-h-10 py-1.5 opacity-100'
           }`}
         >
           <p className="px-4">{t('announcement')}</p>
@@ -89,8 +96,8 @@ export default function Header() {
 
         {/* 2. Main Header Row */}
         <div
-          className={`bg-[#1C1C1E] text-white transition-all duration-300 ${
-            isSticky ? 'py-2' : 'py-3 md:py-4'
+          className={`text-white transition-all duration-300 ${
+            isHomeTop ? 'bg-transparent py-3' : isSticky ? 'bg-[#1C1C1E] py-2' : 'bg-[#1C1C1E] py-3 md:py-4'
           }`}
         >
           <div className="mx-auto grid max-w-7xl grid-cols-3 items-center px-4 sm:px-6 lg:px-8">
@@ -211,8 +218,8 @@ export default function Header() {
         {/* 3. Navigation Row (Desktop) */}
         <nav
           aria-label="Main navigation"
-          className={`hidden border-t border-white/10 bg-[#1C1C1E] transition-all duration-300 md:block ${
-            isSticky ? 'py-2' : 'py-3'
+          className={`hidden border-t border-b border-white/15 transition-all duration-300 md:block ${
+            isHomeTop ? 'bg-transparent py-2.5' : isSticky ? 'bg-[#1C1C1E] py-2' : 'bg-[#1C1C1E] py-3'
           }`}
         >
           <ul className="mx-auto flex max-w-7xl items-center justify-center gap-6 px-4 lg:gap-8">
