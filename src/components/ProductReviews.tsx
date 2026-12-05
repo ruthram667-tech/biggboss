@@ -39,23 +39,28 @@ function Stars({ value, size = 16, onPick }: { value: number; size?: number; onP
 export default function ProductReviews({ productId }: { productId: string }) {
   const { user } = useStore();
   const [reviews, setReviews] = useState<Review[]>([]);
-  const [name, setName] = useState('');
+  const [nameInput, setNameInput] = useState<string | null>(null);
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    try {
-      const all = JSON.parse(localStorage.getItem(KEY) || '{}');
-      setReviews(all[productId] || []);
-    } catch {
-      setReviews([]);
-    }
-  }, [productId]);
+  const name = nameInput ?? user?.name ?? '';
 
   useEffect(() => {
-    if (user?.name && !name) setName(user.name);
-  }, [user, name]);
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      try {
+        const all = JSON.parse(localStorage.getItem(KEY) || '{}');
+        setReviews(all[productId] || []);
+      } catch {
+        setReviews([]);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [productId]);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -105,7 +110,7 @@ export default function ProductReviews({ productId }: { productId: string }) {
           <Stars value={rating} size={24} onPick={setRating} />
           <input
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(e) => setNameInput(e.target.value)}
             placeholder="Your name"
             maxLength={40}
             className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-[#E2A93B] focus:outline-none"

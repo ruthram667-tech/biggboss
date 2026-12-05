@@ -136,6 +136,10 @@ export default function AdminDashboardPage() {
     e.preventDefault();
     if (!name.trim()) return;
 
+    const resolvedImg =
+      imageUrl.trim() ||
+      'https://images.unsplash.com/photo-1624835567150-0c530a20d8cc?w=600&q=80';
+
     const newProduct: Product = {
       id: `bb-${Date.now()}`,
       name: name.trim(),
@@ -143,7 +147,8 @@ export default function AdminDashboardPage() {
       subCategory,
       price: Number(price) || 799,
       oldPrice: Number(oldPrice) || 1299,
-      image: imageUrl.trim(),
+      image: resolvedImg,
+      images: [resolvedImg],
       badge: 'NEW',
       sizes: sizesInput
         .split(',')

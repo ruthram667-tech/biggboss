@@ -157,46 +157,53 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    try {
-      const savedVersion = localStorage.getItem('bb_data_version');
-      if (savedVersion !== DATA_VERSION) {
-        localStorage.removeItem('bb_products');
-        localStorage.removeItem('bb_products_v2');
-        localStorage.removeItem('bb_folder_views');
-        localStorage.setItem('bb_data_version', DATA_VERSION);
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      try {
+        const savedVersion = localStorage.getItem('bb_data_version');
+        if (savedVersion !== DATA_VERSION) {
+          localStorage.removeItem('bb_products');
+          localStorage.removeItem('bb_products_v2');
+          localStorage.removeItem('bb_folder_views');
+          localStorage.setItem('bb_data_version', DATA_VERSION);
+        }
+
+        const savedCart = localStorage.getItem('bb_cart');
+        const savedWishlist = localStorage.getItem('bb_wishlist');
+        const savedLang = localStorage.getItem('bb_lang') as Lang | null;
+        const savedUser = localStorage.getItem('bb_user');
+        const savedProducts = localStorage.getItem(PRODUCTS_STORAGE_KEY);
+        const savedOrders = localStorage.getItem('bb_orders');
+        const savedVisitors = localStorage.getItem('bb_visitors');
+        const savedFolderViews = localStorage.getItem(FOLDER_VIEWS_STORAGE_KEY);
+
+        if (savedCart) setCart(JSON.parse(savedCart));
+        if (savedWishlist) setWishlist(JSON.parse(savedWishlist));
+        if (savedLang === 'en' || savedLang === 'ta') setLangState(savedLang);
+        if (savedUser) setUser(JSON.parse(savedUser));
+        if (savedProducts) setProducts(JSON.parse(savedProducts));
+        if (savedOrders) setOrders(JSON.parse(savedOrders));
+        if (savedFolderViews) setFolderViews(JSON.parse(savedFolderViews));
+
+        const baseVisitors = savedVisitors ? Number(savedVisitors) : 1248;
+        if (!sessionStorage.getItem('bb_visited')) {
+          sessionStorage.setItem('bb_visited', '1');
+          const nextVisitors = baseVisitors + 1;
+          setVisitorCount(nextVisitors);
+          localStorage.setItem('bb_visitors', String(nextVisitors));
+        } else {
+          setVisitorCount(baseVisitors);
+        }
+      } catch {
+        // Ignore storage errors
+      } finally {
+        if (!cancelled) setHydrated(true);
       }
-
-      const savedCart = localStorage.getItem('bb_cart');
-      const savedWishlist = localStorage.getItem('bb_wishlist');
-      const savedLang = localStorage.getItem('bb_lang') as Lang | null;
-      const savedUser = localStorage.getItem('bb_user');
-      const savedProducts = localStorage.getItem(PRODUCTS_STORAGE_KEY);
-      const savedOrders = localStorage.getItem('bb_orders');
-      const savedVisitors = localStorage.getItem('bb_visitors');
-      const savedFolderViews = localStorage.getItem(FOLDER_VIEWS_STORAGE_KEY);
-
-      if (savedCart) setCart(JSON.parse(savedCart));
-      if (savedWishlist) setWishlist(JSON.parse(savedWishlist));
-      if (savedLang === 'en' || savedLang === 'ta') setLangState(savedLang);
-      if (savedUser) setUser(JSON.parse(savedUser));
-      if (savedProducts) setProducts(JSON.parse(savedProducts));
-      if (savedOrders) setOrders(JSON.parse(savedOrders));
-      if (savedFolderViews) setFolderViews(JSON.parse(savedFolderViews));
-
-      const baseVisitors = savedVisitors ? Number(savedVisitors) : 1248;
-      if (!sessionStorage.getItem('bb_visited')) {
-        sessionStorage.setItem('bb_visited', '1');
-        const nextVisitors = baseVisitors + 1;
-        setVisitorCount(nextVisitors);
-        localStorage.setItem('bb_visitors', String(nextVisitors));
-      } else {
-        setVisitorCount(baseVisitors);
-      }
-    } catch {
-      // Ignore storage errors
-    } finally {
-      setHydrated(true);
-    }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {

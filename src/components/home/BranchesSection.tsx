@@ -66,8 +66,8 @@ export function BranchesSection() {
         </div>
 
         <iframe
-          src="https://maps.google.com/maps?q=Theni+District+Tamil+Nadu&output=embed"
-          title="BIGG BOSS Menswear Branches - Theni District, Tamil Nadu"
+          src={`https://maps.google.com/maps?q=${BRANCHES[0].lat},${BRANCHES[0].lng}&output=embed`}
+          title="BIGG BOSS Menswear Branches - Batlagundu, Tamil Nadu"
           width="100%"
           height="400"
           className="w-full h-[400px] rounded-xl mt-12 border-0"

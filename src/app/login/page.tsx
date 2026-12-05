@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useState, useEffect, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ShieldCheck, Lock, Mail, LogOut, ArrowRight } from 'lucide-react';
@@ -14,6 +14,17 @@ export default function LoginPage() {
   const [error, setError] = useState('');
 
   const [loading, setLoading] = useState(false);
+
+  // If localStorage has an old admin flag whose server cookie expired, clear it so user isn't trapped in a loop.
+  useEffect(() => {
+    if (!user?.isAdmin) return;
+    fetch('/api/admin/session')
+      .then((r) => r.json())
+      .then((d) => {
+        if (!d.isAdmin) logout();
+      })
+      .catch(() => {});
+  }, [user?.isAdmin, logout]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -128,7 +139,7 @@ export default function LoginPage() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter Admin@123"
+                placeholder="Enter owner password"
                 className="w-full rounded-lg border border-gray-300 py-2.5 pl-10 pr-3 text-sm focus:border-[#E2A93B] focus:outline-none"
               />
             </div>

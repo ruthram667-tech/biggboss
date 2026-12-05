@@ -53,6 +53,7 @@ export default function CartDrawer() {
 
   const handleQuickOrder = (e: FormEvent) => {
     e.preventDefault();
+    if (cart.length === 0) return;
     if (!customerName.trim() || !phone.trim() || !address.trim()) return;
 
     const orderId = `BB-${Math.floor(1050 + Math.random() * 8900)}`;
@@ -207,7 +208,7 @@ export default function CartDrawer() {
                   required
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="+91 98765 43210"
+                  placeholder="+91 95972 67124"
                   className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-[#E2A93B] focus:outline-none"
                 />
               </div>

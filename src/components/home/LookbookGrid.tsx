@@ -1,34 +1,35 @@
 import Image from 'next/image';
+import { LOOKBOOK_IMAGES } from '@/lib/constants';
 
 const LOOKBOOK_ITEMS = [
   {
-    src: 'https://images.unsplash.com/photo-1617137968427-85924c800a22?w=600&q=80',
-    alt: 'Streetwear menswear editorial look',
+    src: LOOKBOOK_IMAGES[0],
+    alt: 'Tailored navy suit menswear editorial look',
     tall: true,
   },
   {
-    src: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&q=80',
-    alt: 'Casual outdoor menswear portrait',
+    src: LOOKBOOK_IMAGES[1],
+    alt: 'Casual white tee menswear portrait',
     tall: false,
   },
   {
-    src: 'https://images.unsplash.com/photo-1480455624313-e29b44bbfde1?w=600&q=80',
-    alt: 'Tailored jacket and trousers style',
+    src: LOOKBOOK_IMAGES[2],
+    alt: 'Outdoor casual burgundy tee menswear style',
     tall: false,
   },
   {
-    src: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=600&q=80',
-    alt: 'Classic smart menswear ensemble',
+    src: LOOKBOOK_IMAGES[3],
+    alt: 'Classic dark charcoal formal menswear ensemble',
     tall: true,
   },
   {
-    src: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=600&q=80',
-    alt: 'Contemporary menswear close-up',
+    src: LOOKBOOK_IMAGES[4],
+    alt: 'Contemporary knit menswear studio look',
     tall: false,
   },
   {
-    src: 'https://images.unsplash.com/photo-1548449112-96a38a643324?w=600&q=80',
-    alt: 'Modern urban menswear outfit',
+    src: LOOKBOOK_IMAGES[5],
+    alt: 'Modern urban black quilted jacket outfit',
     tall: false,
   },
 ] as const;

@@ -14,9 +14,7 @@ import { BRANCHES, type Branch } from '@/lib/constants';
 export default function BranchesPage() {
   const [selectedBranch, setSelectedBranch] = useState<Branch>(BRANCHES[0]);
 
-  const embedMapUrl = `https://maps.google.com/maps?q=${encodeURIComponent(
-    selectedBranch.name + ' Tamil Nadu'
-  )}&output=embed`;
+  const embedMapUrl = `https://maps.google.com/maps?q=${selectedBranch.lat},${selectedBranch.lng}&output=embed`;
 
   return (
     <div className="bg-[#F5F5F5] min-h-screen pb-24 md:pb-16">

@@ -32,23 +32,25 @@ export default function CinematicIntro() {
       // ignore storage errors
     }
 
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const isReduced = mediaQuery.matches;
-    setReducedMotion(isReduced);
-    setVisible(true);
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
 
-    if (isReduced) {
-      const t = setTimeout(() => {
+    queueMicrotask(() => {
+      if (cancelled) return;
+      const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const isReduced = mediaQuery.matches;
+      setReducedMotion(isReduced);
+      setVisible(true);
+
+      timer = setTimeout(() => {
         finishIntro();
-      }, 1000);
-      return () => clearTimeout(t);
-    }
+      }, isReduced ? 1000 : 4300);
+    });
 
-    const t = setTimeout(() => {
-      finishIntro();
-    }, 4300);
-
-    return () => clearTimeout(t);
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
   }, [finishIntro]);
 
   const handleSkip = () => {
