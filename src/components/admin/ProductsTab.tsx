@@ -182,6 +182,9 @@ export default function ProductsTab({
             <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-gray-600">
               Image URL or Upload
             </label>
+            <p className="mb-2 text-xs text-gray-500">
+              Upload men&apos;s wear photos only
+            </p>
             <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
               <input
                 type="text"

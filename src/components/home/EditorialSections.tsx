@@ -27,7 +27,7 @@ const CATEGORY_BANNERS = [
     subtitle: 'Festive Silk & Cotton Editions',
     href: '/category/kurta',
     image:
-      'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=900&q=75&fm=webp',
+      'https://images.unsplash.com/photo-1785613590101-84b4cb5d1fb3?auto=format&fit=crop&w=900&q=75&fm=webp',
   },
 ];
 
@@ -51,12 +51,12 @@ export function PromoTiles() {
           className="group relative overflow-hidden rounded-2xl bg-[#1C1C1E] lg:col-span-7 min-h-[340px] sm:min-h-[440px]"
         >
           <Image
-            src="https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=1100&q=75&fm=webp"
+            src="/images/new-arrivals-drop.jpg"
             alt="New Arrivals Collection at BIGG BOSS MENSWEAR"
             fill
             loading="lazy"
             sizes="(max-width: 1024px) 100vw, 58vw"
-            className="object-cover transition-transform duration-700 group-hover:scale-105"
+            className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
           <div className="relative z-10 flex h-full flex-col justify-end p-7 sm:p-10 text-white">
