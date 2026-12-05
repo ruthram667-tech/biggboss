@@ -3,7 +3,13 @@
 import { useState, useMemo } from 'react';
 import Image from 'next/image';
 import { FolderOpen, Search, X } from 'lucide-react';
-import { SHIRT_FOLDERS, PANT_FOLDERS, type FolderItem } from '@/lib/constants';
+import {
+  SHIRT_FOLDERS,
+  PANT_FOLDERS,
+  normalizeFolderSlug,
+  getFolderLabel,
+  type FolderItem,
+} from '@/lib/constants';
 import { useStore } from '@/context/StoreContext';
 import ProductCard from '@/components/ProductCard';
 
@@ -22,14 +28,21 @@ export default function FolderCollections() {
         (p) =>
           p.name.toLowerCase().includes(q) ||
           p.category.toLowerCase().includes(q) ||
-          (p.subCategory && p.subCategory.toLowerCase().includes(q)) ||
+          (p.subCategory &&
+            (p.subCategory.toLowerCase().includes(q) ||
+              getFolderLabel(p.subCategory).toLowerCase().includes(q))) ||
           (p.fabric && p.fabric.toLowerCase().includes(q))
       );
     }
 
     return products.filter((p) => {
       if (p.category !== activeGroup) return false;
-      if (selectedFolder && p.subCategory !== selectedFolder) return false;
+      if (
+        selectedFolder &&
+        normalizeFolderSlug(p.subCategory) !== normalizeFolderSlug(selectedFolder)
+      ) {
+        return false;
+      }
       return true;
     });
   }, [products, searchQuery, activeGroup, selectedFolder]);
@@ -110,9 +123,14 @@ export default function FolderCollections() {
           }`}
         >
           {folders.map((folder) => {
-            const isSelected = selectedFolder === folder.id && !searchQuery;
+            const isSelected =
+              Boolean(selectedFolder) &&
+              normalizeFolderSlug(selectedFolder ?? '') === normalizeFolderSlug(folder.id) &&
+              !searchQuery;
             const count = products.filter(
-              (p) => p.category === folder.category && p.subCategory === folder.id
+              (p) =>
+                p.category === folder.category &&
+                normalizeFolderSlug(p.subCategory) === normalizeFolderSlug(folder.id)
             ).length;
 
             return (
@@ -160,7 +178,7 @@ export default function FolderCollections() {
               {searchQuery
                 ? `Search Results (${filteredProducts.length})`
                 : selectedFolder
-                ? `${selectedFolder} (${filteredProducts.length})`
+                ? `${getFolderLabel(selectedFolder)} (${filteredProducts.length})`
                 : `All ${activeGroup === 'shirts' ? 'Shirts' : 'Pants'} (${filteredProducts.length})`}
             </h3>
             {selectedFolder && !searchQuery && (

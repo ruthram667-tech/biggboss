@@ -33,7 +33,7 @@ export default function WhatsAppButton() {
 
       {/* WhatsApp Floating Button */}
       <a
-        href="https://wa.me/919876543210"
+        href={CONTACT.whatsapp}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat with Bigg Boss Menswear on WhatsApp"

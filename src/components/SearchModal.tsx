@@ -312,7 +312,7 @@ export default function SearchModal() {
                 {/* WhatsApp CTA */}
                 <div className="mt-6">
                   <a
-                    href={`https://wa.me/919876543210?text=${encodeURIComponent(
+                    href={`https://wa.me/919597267124?text=${encodeURIComponent(
                       `Hi BIGG BOSS MENSWEAR, I'm looking for "${debouncedQuery}". Is it available?`
                     )}`}
                     target="_blank"

@@ -114,14 +114,7 @@ export function PromoTiles() {
 export function NewProductsGrid() {
   const { products } = useStore();
 
-  // Pick 8 fresh products and ensure each has a second image for hover preview
-  const items = products.slice(0, 8).map((p, idx) => ({
-    ...p,
-    images:
-      p.images && p.images.length > 1
-        ? p.images
-        : [p.image, products[(idx + 3) % products.length]?.image ?? p.image],
-  }));
+  const items = products.slice(0, 8);
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 md:py-24 lg:px-8">
@@ -170,14 +163,7 @@ export function SpecialOffersGrid() {
   const discounted = [...products]
     .filter((p) => p.oldPrice > p.price)
     .sort((a, b) => 1 - b.price / b.oldPrice - (1 - a.price / a.oldPrice))
-    .slice(0, 4)
-    .map((p, idx) => ({
-      ...p,
-      images:
-        p.images && p.images.length > 1
-          ? p.images
-          : [p.image, products[(idx + 5) % products.length]?.image ?? p.image],
-    }));
+    .slice(0, 4);
 
   return (
     <section className="bg-[#F5F5F5] py-20 md:py-24">

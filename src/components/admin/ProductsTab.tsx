@@ -11,7 +11,12 @@ import {
   Check,
   Eye,
 } from 'lucide-react';
-import { BRANCHES, type Product } from '@/lib/constants';
+import { BRANCHES, getFolderLabel, type Product } from '@/lib/constants';
+
+interface SubCategoryOption {
+  id: string;
+  label: string;
+}
 
 interface ProductsTabProps {
   products: Product[];
@@ -21,7 +26,7 @@ interface ProductsTabProps {
   onCategoryChange: (v: 'shirts' | 'pants' | 'tshirts' | 'jackets' | 'kurta') => void;
   subCategory: string;
   setSubCategory: (v: string) => void;
-  subCategoryOptions: string[];
+  subCategoryOptions: SubCategoryOption[];
   price: string;
   setPrice: (v: string) => void;
   oldPrice: string;
@@ -145,8 +150,8 @@ export default function ProductsTab({
               className={inputClasses}
             >
               {subCategoryOptions.map((sub) => (
-                <option key={sub} value={sub}>
-                  {sub}
+                <option key={sub.id} value={sub.id}>
+                  {sub.label}
                 </option>
               ))}
             </select>
@@ -288,7 +293,7 @@ export default function ProductsTab({
                     </div>
                   </td>
                   <td className="px-4 py-3 text-gray-600">
-                    {p.subCategory ?? p.category}
+                    {p.subCategory ? getFolderLabel(p.subCategory) : p.category}
                   </td>
                   <td className="px-4 py-3">
                     <input
@@ -353,7 +358,7 @@ export default function ProductsTab({
                       {p.name}
                     </p>
                     <p className="mt-0.5 text-xs text-gray-500">
-                      {p.subCategory ?? p.category}
+                      {p.subCategory ? getFolderLabel(p.subCategory) : p.category}
                     </p>
                     <div className="mt-1.5 flex items-center gap-2">
                       <span className="text-sm font-extrabold text-[#1C1C1E]">

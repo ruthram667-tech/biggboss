@@ -123,11 +123,11 @@ export default function Header() {
                   <span className="hidden lg:inline">info@biggbossmenswear.in</span>
                 </a>
                 <a
-                  href="tel:+919876543210"
+                  href="tel:+919597267124"
                   className="inline-flex items-center gap-1.5 transition hover:text-[#E2A93B]"
                 >
                   <Phone className="h-3.5 w-3.5 text-[#E2A93B]" />
-                  <span>+91 98765 43210</span>
+                  <span>+91 95972 67124</span>
                 </a>
                 <button
                   type="button"
@@ -314,11 +314,11 @@ export default function Header() {
               <span>info@biggbossmenswear.in</span>
             </a>
             <a
-              href="tel:+919876543210"
+              href="tel:+919597267124"
               className="inline-flex items-center gap-2 transition hover:text-[#E2A93B]"
             >
               <Phone className="h-4 w-4 text-[#E2A93B]" />
-              <span>+91 98765 43210</span>
+              <span>+91 95972 67124</span>
             </a>
           </div>
         </div>

@@ -33,7 +33,14 @@ export function ProductCard(props: ProductCardProps) {
   const data = 'product' in props ? props.product : props;
   const showDiscountBadge = props.showDiscountBadge ?? false;
   const { id, name, price, oldPrice, image, images, badge, sizes, colors } = data;
-  const secondImage = images && images.length > 1 ? images[1] : undefined;
+  const secondImage =
+    images &&
+    images.length > 1 &&
+    Boolean(images[1]) &&
+    images[1] !== image &&
+    images[1] !== images[0]
+      ? images[1]
+      : undefined;
 
   const router = useRouter();
   const { isWishlisted, toggleWishlist, addToCart, setIsCartOpen, trackProductView, products } =

@@ -9,20 +9,19 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
-import { SHIRT_FOLDERS, PANT_FOLDERS, type Product } from '@/lib/constants';
+import {
+  SHIRT_FOLDERS,
+  PANT_FOLDERS,
+  CATEGORY_SUBCATEGORIES,
+  type Product,
+} from '@/lib/constants';
 import AdminSkeleton from '@/components/admin/AdminSkeleton';
 import AdminHeroAndKpis from '@/components/admin/AdminHeroAndKpis';
 import AnalyticsTab from '@/components/admin/AnalyticsTab';
 import ProductsTab from '@/components/admin/ProductsTab';
 import OrdersTab from '@/components/admin/OrdersTab';
 
-const SUBCATEGORY_OPTIONS: Record<string, string[]> = {
-  shirts: SHIRT_FOLDERS.map((f) => f.id),
-  pants: PANT_FOLDERS.map((f) => f.id),
-  tshirts: ['Oversized Tees', 'Polo Tees', 'Crewneck Tees'],
-  jackets: ['Bomber Jackets', 'Denim Jackets', 'Utility Jackets', 'Windbreakers'],
-  kurta: ['Cotton Kurtas', 'Festive Kurtas', 'Casual Kurtas'],
-};
+const SUBCATEGORY_OPTIONS = CATEGORY_SUBCATEGORIES;
 
 export default function AdminDashboardPage() {
   const {
@@ -57,12 +56,12 @@ export default function AdminDashboardPage() {
   const [category, setCategory] = useState<'shirts' | 'pants' | 'tshirts' | 'jackets' | 'kurta'>(
     'shirts'
   );
-  const [subCategory, setSubCategory] = useState('Plain Shirts');
+  const [subCategory, setSubCategory] = useState('plain-shirts');
   const [price, setPrice] = useState('899');
   const [oldPrice, setOldPrice] = useState('1499');
   const [sizesInput, setSizesInput] = useState('S, M, L, XL, XXL');
   const [imageUrl, setImageUrl] = useState(
-    'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=600&q=80'
+    'https://images.unsplash.com/photo-1624835567150-0c530a20d8cc?w=600&q=80'
   );
   const [branchStockInput, setBranchStockInput] = useState<Record<string, number>>({
     Periyakulam: 10,
@@ -275,7 +274,7 @@ export default function AdminDashboardPage() {
             category={category}
             onCategoryChange={(nextCat) => {
               setCategory(nextCat);
-              setSubCategory(SUBCATEGORY_OPTIONS[nextCat][0]);
+              setSubCategory(SUBCATEGORY_OPTIONS[nextCat][0].id);
             }}
             subCategory={subCategory}
             setSubCategory={setSubCategory}

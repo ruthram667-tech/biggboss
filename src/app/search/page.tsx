@@ -190,7 +190,7 @@ function SearchResultsContent() {
               Reset All Filters
             </button>
             <Link
-              href="https://wa.me/919876543210"
+              href="https://wa.me/919597267124"
               target="_blank"
               className="inline-flex items-center gap-2 rounded-lg bg-[#25D366] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white"
             >

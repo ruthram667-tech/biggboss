@@ -128,16 +128,20 @@ const INITIAL_ORDERS: OrderRecord[] = [
 ];
 
 const INITIAL_FOLDER_VIEWS: Record<string, number> = {
-  'Plain Shirts': 241,
-  'Checked Shirts': 112,
-  'Striped Shirts': 89,
-  'Printed / Tie-Dye Shirts': 74,
-  'Normal Pants': 68,
-  'Cotton Pants': 118,
-  'Lycra Pants': 81,
-  'Baggy Pants': 104,
-  Jeans: 92,
+  'plain-shirts': 241,
+  'checked-shirts': 112,
+  'striped-shirts': 89,
+  'printed-tie-dye-shirts': 74,
+  'normal-pants': 68,
+  'cotton-pants': 118,
+  'lycra-pants': 81,
+  'baggy-pants': 104,
+  jeans: 92,
 };
+
+const DATA_VERSION = '3';
+const PRODUCTS_STORAGE_KEY = 'bb_products_v3';
+const FOLDER_VIEWS_STORAGE_KEY = 'bb_folder_views_v3';
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -154,14 +158,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     try {
+      const savedVersion = localStorage.getItem('bb_data_version');
+      if (savedVersion !== DATA_VERSION) {
+        localStorage.removeItem('bb_products');
+        localStorage.removeItem('bb_products_v2');
+        localStorage.removeItem('bb_folder_views');
+        localStorage.setItem('bb_data_version', DATA_VERSION);
+      }
+
       const savedCart = localStorage.getItem('bb_cart');
       const savedWishlist = localStorage.getItem('bb_wishlist');
       const savedLang = localStorage.getItem('bb_lang') as Lang | null;
       const savedUser = localStorage.getItem('bb_user');
-      const savedProducts = localStorage.getItem('bb_products_v2');
+      const savedProducts = localStorage.getItem(PRODUCTS_STORAGE_KEY);
       const savedOrders = localStorage.getItem('bb_orders');
       const savedVisitors = localStorage.getItem('bb_visitors');
-      const savedFolderViews = localStorage.getItem('bb_folder_views');
+      const savedFolderViews = localStorage.getItem(FOLDER_VIEWS_STORAGE_KEY);
 
       if (savedCart) setCart(JSON.parse(savedCart));
       if (savedWishlist) setWishlist(JSON.parse(savedWishlist));
@@ -210,7 +222,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!hydrated) return;
-    localStorage.setItem('bb_products_v2', JSON.stringify(products));
+    localStorage.setItem(PRODUCTS_STORAGE_KEY, JSON.stringify(products));
   }, [products, hydrated]);
 
   useEffect(() => {
@@ -220,7 +232,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!hydrated) return;
-    localStorage.setItem('bb_folder_views', JSON.stringify(folderViews));
+    localStorage.setItem(FOLDER_VIEWS_STORAGE_KEY, JSON.stringify(folderViews));
   }, [folderViews, hydrated]);
 
   const addToCart = useCallback(

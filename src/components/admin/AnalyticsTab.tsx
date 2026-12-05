@@ -1,7 +1,7 @@
 'use client';
 
 import { TrendingUp, Award, Eye, FolderOpen, BarChart3 } from 'lucide-react';
-import type { Product } from '@/lib/constants';
+import { getFolderLabel, type Product } from '@/lib/constants';
 
 interface CategoryStat {
   category: 'shirts' | 'pants' | 'tshirts';
@@ -170,7 +170,7 @@ export default function AnalyticsTab({
                               {item.name}
                             </p>
                             <p className="truncate text-xs text-gray-500">
-                              {item.subCategory ?? item.category} &middot; ₹
+                              {item.subCategory ? getFolderLabel(item.subCategory) : item.category} &middot; ₹
                               {item.price.toLocaleString('en-IN')}
                             </p>
                           </div>

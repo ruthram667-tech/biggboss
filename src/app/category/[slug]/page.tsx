@@ -3,9 +3,14 @@
 import { useState, useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import Image from 'next/image';
-import { SlidersHorizontal, X, FolderOpen, Search } from 'lucide-react';
+import { SlidersHorizontal, X, FolderOpen, Search, Check } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
-import { SHIRT_FOLDERS, PANT_FOLDERS } from '@/lib/constants';
+import {
+  SHIRT_FOLDERS,
+  PANT_FOLDERS,
+  normalizeFolderSlug,
+  getFolderLabel,
+} from '@/lib/constants';
 import ProductCard from '@/components/ProductCard';
 
 const CATEGORY_TITLES: Record<string, string> = {
@@ -57,12 +62,21 @@ export default function CategoryPage() {
       if (
         q &&
         !p.name.toLowerCase().includes(q) &&
-        !(p.subCategory && p.subCategory.toLowerCase().includes(q)) &&
+        !(
+          p.subCategory &&
+          (p.subCategory.toLowerCase().includes(q) ||
+            getFolderLabel(p.subCategory).toLowerCase().includes(q))
+        ) &&
         !(p.fabric && p.fabric.toLowerCase().includes(q))
       ) {
         return false;
       }
-      if (selectedFolder !== 'ALL' && p.subCategory !== selectedFolder) return false;
+      if (
+        selectedFolder !== 'ALL' &&
+        normalizeFolderSlug(p.subCategory) !== normalizeFolderSlug(selectedFolder)
+      ) {
+        return false;
+      }
       if (selectedSize !== 'ALL' && !p.sizes.includes(selectedSize)) return false;
       if (selectedColor !== 'ALL' && !p.colors.includes(selectedColor)) return false;
       if (priceRange === 'under799' && p.price >= 800) return false;
@@ -165,19 +179,26 @@ export default function CategoryPage() {
               }`}
             >
               {folders.map((folder) => {
-                const active = selectedFolder === folder.id;
+                const active =
+                  selectedFolder !== 'ALL' &&
+                  normalizeFolderSlug(selectedFolder) === normalizeFolderSlug(folder.id);
+                const folderCount = baseProducts.filter(
+                  (p) => normalizeFolderSlug(p.subCategory) === normalizeFolderSlug(folder.id)
+                ).length;
+
                 return (
                   <button
                     key={folder.id}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => {
                       const next = active ? 'ALL' : folder.id;
                       setSelectedFolder(next);
                       if (next !== 'ALL') trackFolderView(folder.id);
                     }}
-                    className={`group relative overflow-hidden rounded-xl border-2 text-left transition ${
+                    className={`group relative overflow-hidden rounded-xl border-2 text-left transition cursor-pointer ${
                       active
-                        ? 'border-[#E2A93B] shadow-md'
+                        ? 'border-[#E2A93B] ring-2 ring-[#E2A93B]/35 shadow-lg'
                         : 'border-gray-100 hover:border-[#E2A93B]/60'
                     }`}
                   >
@@ -189,10 +210,20 @@ export default function CategoryPage() {
                         sizes="240px"
                         className="object-cover transition-transform duration-500 group-hover:scale-105"
                       />
-                      <div className="absolute inset-0 bg-black/45" />
+                      <div
+                        className={`absolute inset-0 transition-colors ${
+                          active ? 'bg-black/55' : 'bg-black/45'
+                        }`}
+                      />
+                      {active && (
+                        <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-[#E2A93B] px-2 py-0.5 text-[10px] font-extrabold uppercase text-[#1C1C1E] shadow">
+                          <Check className="h-3 w-3" /> Selected
+                        </span>
+                      )}
                       <div className="absolute inset-x-0 bottom-0 p-3">
                         <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase text-[#E2A93B]">
-                          <FolderOpen className="h-3 w-3" /> Folder
+                          <FolderOpen className="h-3 w-3" /> {folderCount}{' '}
+                          {folderCount === 1 ? 'Style' : 'Styles'}
                         </span>
                         <p className="text-xs font-extrabold uppercase text-white sm:text-sm">
                           {folder.label}
