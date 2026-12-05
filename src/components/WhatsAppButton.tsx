@@ -1,6 +1,5 @@
 'use client';
 
-import { Instagram } from 'lucide-react';
 import { CONTACT } from '@/lib/constants';
 
 export default function WhatsAppButton() {
@@ -14,7 +13,22 @@ export default function WhatsAppButton() {
         aria-label="Follow Bigg Boss Menswear on Instagram"
         className="w-12 h-12 md:w-14 md:h-14 rounded-full bg-gradient-to-tr from-[#f09433] via-[#dc2743] to-[#bc1888] flex items-center justify-center shadow-lg hover:scale-110 transition-all"
       >
-        <Instagram className="w-6 h-6 md:w-7 md:h-7 text-white" aria-hidden="true" />
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          className="text-white"
+        >
+          <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+          <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+        </svg>
       </a>
 
       {/* WhatsApp Floating Button */}
