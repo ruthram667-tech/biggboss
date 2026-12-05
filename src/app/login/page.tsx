@@ -5,46 +5,38 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ShieldCheck, Lock, Mail, LogOut, ArrowRight } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
-import { ADMIN_CREDENTIALS } from '@/lib/supabase';
 
 export default function LoginPage() {
   const router = useRouter();
   const { user, login, logout } = useStore();
-  const [email, setEmail] = useState(ADMIN_CREDENTIALS.email);
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
 
-  const handleSubmit = (e: FormEvent) => {
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
-
-    if (
-      email.trim().toLowerCase() === ADMIN_CREDENTIALS.email.toLowerCase() &&
-      password === ADMIN_CREDENTIALS.password
-    ) {
-      login({
-        name: 'Store Owner',
-        email: ADMIN_CREDENTIALS.email,
-        phone: '+91 98765 43210',
-        isAdmin: true,
+    setLoading(true);
+    try {
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
       });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error || 'Login failed. Please try again.');
+        return;
+      }
+      login({ name: 'Store Owner', email: email.trim(), phone: '', isAdmin: true });
       router.push('/admin');
-      return;
+    } catch {
+      setError('Network error. Please try again.');
+    } finally {
+      setLoading(false);
     }
-
-    setError(
-      `Invalid owner credentials. Use ${ADMIN_CREDENTIALS.email} / ${ADMIN_CREDENTIALS.password}`
-    );
-  };
-
-  const handleDemoOwnerLogin = () => {
-    login({
-      name: 'Store Owner',
-      email: ADMIN_CREDENTIALS.email,
-      phone: '+91 98765 43210',
-      isAdmin: true,
-    });
-    router.push('/admin');
   };
 
   if (user) {
@@ -144,24 +136,12 @@ export default function LoginPage() {
 
           <button
             type="submit"
-            className="w-full rounded-lg bg-[#1C1C1E] py-3 text-xs font-extrabold uppercase tracking-widest text-white transition hover:bg-[#E2A93B] hover:text-[#1C1C1E]"
+            disabled={loading}
+            className="w-full rounded-lg bg-[#1C1C1E] py-3 disabled:opacity-60 text-xs font-extrabold uppercase tracking-widest text-white transition hover:bg-[#E2A93B] hover:text-[#1C1C1E]"
           >
-            Sign In to Dashboard
+            {loading ? 'Signing in...' : 'Sign In to Dashboard'}
           </button>
 
-          <div className="border-t border-gray-100 pt-4 text-center">
-            <p className="mb-2 text-[11px] text-gray-500">
-              Default Owner Credentials: <code className="font-bold">owner@biggbossmenswear.in</code> /{' '}
-              <code className="font-bold">Admin@123</code>
-            </p>
-            <button
-              type="button"
-              onClick={handleDemoOwnerLogin}
-              className="w-full rounded-lg border border-[#E2A93B] py-2 text-xs font-bold uppercase tracking-wider text-[#1C1C1E] transition hover:bg-[#E2A93B]/15"
-            >
-              One-Click Owner Demo Login
-            </button>
-          </div>
         </form>
       </div>
     </div>

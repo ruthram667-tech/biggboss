@@ -12,8 +12,3 @@ export const SUPABASE_CONFIG = {
     process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   ),
 };
-
-export const ADMIN_CREDENTIALS = {
-  email: process.env.NEXT_PUBLIC_ADMIN_EMAIL || 'owner@biggbossmenswear.in',
-  password: process.env.NEXT_PUBLIC_ADMIN_PASSWORD || 'Admin@123',
-};

@@ -288,7 +288,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   );
 
   const login = useCallback((profile: UserProfile) => setUser(profile), []);
-  const logout = useCallback(() => setUser(null), []);
+  const logout = useCallback(() => {
+    setUser(null);
+    fetch('/api/admin/session', { method: 'DELETE' }).catch(() => {});
+  }, []);
 
   const addProduct = useCallback((product: Product) => {
     setProducts((prev) => [product, ...prev]);

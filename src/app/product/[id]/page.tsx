@@ -23,6 +23,7 @@ import {
 import { useStore } from '@/context/StoreContext';
 import { BRANCHES, type Product } from '@/lib/constants';
 import ProductCard from '@/components/ProductCard';
+import ProductReviews from '@/components/ProductReviews';
 
 const CATEGORY_LABELS: Record<string, string> = {
   shirts: 'Shirts',
@@ -536,6 +537,8 @@ function ProductDetailView({
             </div>
           </div>
         </div>
+
+        <ProductReviews productId={product.id} />
 
         {/* Related Products */}
         {relatedProducts.length > 0 && (
